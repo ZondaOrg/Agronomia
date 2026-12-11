@@ -2,16 +2,15 @@
 import { css } from "@styled-system/css";
 
 export const form = css({
+    display: "flex",
+    flexDirection: "column",
+    gap: 2,
     width: "100%",
 });
 
 export const content = css({
     position: "relative",
     minHeight: "240px",
-    maxHeight: "400px",
-    overflowY: "auto",
-    paddingRight: "8px",
-    scrollbarGutter: "stable",
 });
 
 export const loadingBox = css({

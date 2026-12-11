@@ -6,6 +6,8 @@ import {
     type FieldValues,
     type Path,
     type DefaultValues,
+    type Control,
+    type UseFormReturn,
 } from "react-hook-form";
 import {
     form,
@@ -23,15 +25,21 @@ export interface HydrationInputProps<TItem> {
     error?: boolean;
 }
 export interface HydrationFormProps<TItem, TFormValues extends FieldValues> {
-    items: TItem[];
+    items?: TItem[];
     loading: boolean;
     title?: string;
     subtitle?: string;
-    Input: React.ComponentType<HydrationInputProps<TItem>>;
-    fieldName: Path<TFormValues>;
+    /** Input de un solo campo (`fieldName`). Se ignora si se pasan `children`. */
+    Input?: React.ComponentType<HydrationInputProps<TItem>>;
+    fieldName?: Path<TFormValues>;
+    /** Contenido propio para formularios de varios campos (usar con `form`). */
+    children?: React.ReactNode;
     defaultValues?: DefaultValues<TFormValues>;
+    form?: UseFormReturn<TFormValues>;
     error?: boolean;
     onValueChange?: (value: string | null) => void;
+    onValuesChange?: (values: TFormValues) => void;
+    renderAdditionalFields?: (control: Control<TFormValues>) => React.ReactNode;
     onReset?: () => void;
     saveNonce?: number;
     onSave?: (values: TFormValues) => void;
@@ -40,26 +48,39 @@ export interface HydrationFormProps<TItem, TFormValues extends FieldValues> {
 export const HydrationForm = <TItem, TFormValues extends FieldValues>({
     title,
     subtitle,
-    items,
+    items = [],
     loading,
     Input,
+    children,
     error,
     fieldName,
     defaultValues,
+    form: externalForm,
     onValueChange,
+    onValuesChange,
+    renderAdditionalFields,
     saveNonce = 0,
     onSave,
 }: HydrationFormProps<TItem, TFormValues>) => {
-    const { control, getValues } = useForm<TFormValues>({
+    const ownForm = useForm<TFormValues>({
         defaultValues,
         values: defaultValues as TFormValues,
     });
+    const { control, getValues } = externalForm ?? ownForm;
 
-    const fieldValue = useWatch({ control, name: fieldName }) as string | null;
+    const formValues = useWatch({ control }) as TFormValues;
+    const watched = useWatch({ control }) as TFormValues;
+    const fieldValue = fieldName
+        ? (watched[fieldName] as string | null | undefined) ?? null
+        : null;
 
     useEffect(() => {
-        onValueChange?.(fieldValue);
-    }, [fieldValue, onValueChange]);
+        if (fieldName) onValueChange?.(fieldValue);
+    }, [fieldName, fieldValue, onValueChange]);
+
+    useEffect(() => {
+        onValuesChange?.(formValues);
+    }, [formValues, onValuesChange]);
 
     const lastSave = useRef(saveNonce);
     useEffect(() => {
@@ -77,21 +98,27 @@ export const HydrationForm = <TItem, TFormValues extends FieldValues>({
                     <div className={loadingBox}>
                         <Spinner centered />
                     </div>
+                ) : children ? (
+                    children
                 ) : (
-                    <Controller
-                        name={fieldName}
-                        control={control}
-                        render={({ field }) => (
-                            <Input
-                                items={items}
-                                value={field.value}
-                                onChange={field.onChange}
-                                error={error}
-                            />
-                        )}
-                    />
+                    fieldName &&
+                    Input && (
+                        <Controller
+                            name={fieldName}
+                            control={control}
+                            render={({ field }) => (
+                                <Input
+                                    items={items}
+                                    value={field.value}
+                                    onChange={field.onChange}
+                                    error={error}
+                                />
+                            )}
+                        />
+                    )
                 )}
             </div>
+            {renderAdditionalFields?.(control)}
         </form>
     );
 };

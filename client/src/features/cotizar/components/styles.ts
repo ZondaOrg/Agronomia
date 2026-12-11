@@ -1,13 +1,13 @@
 import { css } from "@styled-system/css";
+import { token } from "@styled-system/tokens";
 
 export const container = css({
     display: "flex",
     flexDirection: "column",
-    gap: "24px",
+    gap: "20px",
     width: "100%",
     maxWidth: "900px",
-    height: "100%",
-    maxHeight: "850px",
+    boxSizing: "border-box",
     margin: "0 auto",
     padding: "24px",
     background: "#FFFFFF",
@@ -16,7 +16,7 @@ export const container = css({
 });
 
 export const title = css({
-    fontSize: "xl",
+    fontSize: "26px",
     fontWeight: "semibold",
-    color: "#18181B",
+    color: token("colors.textSubtle"),
 });

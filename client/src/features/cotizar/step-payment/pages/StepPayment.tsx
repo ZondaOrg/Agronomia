@@ -1,35 +1,48 @@
-import { useCallback } from "react";
-import {
-    Step,
-    type FilterValues,
-} from "@/shared/components/step/components/step/Step";
+import { Step } from "@/shared/components/step/components/step/Step";
+import { FormPayment } from "../components/form/FormPayment";
+import { PaymentSummaryFields } from "../components/summary/PaymentSummaryFields";
+import { PaymentTotal } from "../components/total/PaymentTotal";
+import { useStepPayment } from "../hooks/use-step-payment";
+import { preview } from "./styles";
+import { css } from "@styled-system/css";
+import { token } from "@styled-system/tokens";
 
 interface StepPaymentProps {
     stepId: string;
 }
 
 export const StepPayment = ({ stepId }: StepPaymentProps) => {
-    const handleSearch = useCallback((filters: FilterValues) => {
-        // TODO: Implementar la lógica de búsqueda o llamada al servicio
-    }, []);
-
-    const handleClear = useCallback(() => {
-        // TODO: Implementar la lógica para limpiar o resetear datos
-    }, []);
+    const { summary, payments, loading } = useStepPayment();
 
     return (
         <Step
             stepId={stepId}
-            filter={<div>{/* Coloca aquí tu componente de filtro */}</div>}
+            title="Elegí la forma de pago"
+            extraPosition="before"
             form={
-                <div>
-                    {/* Coloca aquí tu formulario o listado de elementos */}
-                </div>
+                <FormPayment
+                    stepId={stepId}
+                    items={payments}
+                    loading={loading}
+                />
             }
-            service={handleSearch}
-            onClear={handleClear}
+            extra={
+                <section
+                    className={preview}
+                    aria-labelledby="step-payment-preview"
+                >
+                    <PaymentSummaryFields
+                        summary={summary}
+                        loading={loading}
+                    />
+                    <hr className={css({ color: token("colors.textMuted")})}/>
+                    <PaymentTotal
+                        total={summary.total}
+                        currency={summary.currency}
+                    />
+                </section>
+            }
             actionsPosition="aside"
-            // actions={<TuAccionAdicional />} // Opcional
         />
     );
 };

@@ -1,6 +1,7 @@
 package com.agro.feature.product.persistence.dao;
 
 import com.agro.feature.product.domain.Product;
+import com.agro.feature.product.persistence.projections.SearchProductProjection;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -24,34 +25,38 @@ public interface ProductDAO extends JpaRepository<Product, Long> {
             @Param("idProvider") Long idProvider,
             @Param("productName") String productName
     );
+
     @Query(
         "SELECT p " +
         "FROM Product p " +
-        "LEFT JOIN FETCH p.optionals " +
         "WHERE p.provider_id = :idProvider " +
-        "AND LOWER(p.name.value) LIKE LOWER(CONCAT('%', :search, '%')) " +
-        "ORDER BY p.name.value ASC"
+        "AND LOWER(p.name.value) LIKE LOWER(CONCAT('%', :search, '%')) "
     )
-    Page<Product> searchPagesOfProductsWith(
+    Page<Product> searchPagesOfProducts(
             @Param("search") String search,
             @Param("idProvider") Long idProvider,
             PageRequest pageRequest);
 
     @Query(
-            "SELECT p " +
+            "SELECT DISTINCT p " +
             "FROM Product p " +
             "LEFT JOIN FETCH p.optionals " +
-            "WHERE p.id = :idProduct"
+            "WHERE p IN :products " +
+            "ORDER BY p.name.value ASC"
     )
-    Optional<Product> findByIdWithOptionals(@Param("idProduct") Long id);
+    List<Product> findProductsWithOptionals(
+            @Param("products") List<Product> products);
 
-    @Query(
-            """
+    @Query("""
+            SELECT new com.agro.feature.product.persistence.projections.SearchProductProjection(p.id, p.name.value)
             FROM Product p
-            WHERE p.idType = :idType
-            """
-    )
-    Page<Product> findAllBYIdType(@Param("idType") Long idType, PageRequest pageRequest);
+            WHERE p.provider_id = :providerId
+                AND LOWER(p.name.value) LIKE LOWER(CONCAT('%', :search, '%'))
+            ORDER BY p.name.value ASC
+            """)
+    List<SearchProductProjection> searchAllByProvider(
+            @Param("providerId") Long providerId,
+            @Param("search") String search);
 
     @Query("""
             FROM Product p 
