@@ -9,6 +9,7 @@ interface StepPreviewProps {
 }
 export const StepPreview = ({ stepId }: StepPreviewProps) => {
     const handleSearch = useCallback((filters: FilterValues) => {
+        return filters
         // TODO: Implementar la lógica de búsqueda o llamada al servicio
     }, []);
 
