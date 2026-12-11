@@ -12,7 +12,6 @@ import {
     subtitleStyles,
     title as titleStyle,
 } from "./step.style";
-import { css } from "@styled-system/css";
 
 export type {
     ActionsPosition,
