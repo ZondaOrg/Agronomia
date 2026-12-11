@@ -1,7 +1,6 @@
 import { useCallback } from "react";
 import {
     Step,
-    type FilterValues,
 } from "@/shared/components/step/components/step/Step";
 import { useAppDispatch, useAppSelector } from "@/core/store/hooks";
 import { setFilterValue } from "@/features/cotizar/store/filterChain/filter-chain.slice";
@@ -70,7 +69,7 @@ export const StepProduct = ({ stepId }: StepProductProps) => {
         [dispatch, stepId, productOptions],
     );
 
-    const handleSearch = useCallback((filters: FilterValues) => {
+    const handleSearch = useCallback(() => {
         // TODO: Implementar la lógica de búsqueda o llamada al servicio
     }, []);
 

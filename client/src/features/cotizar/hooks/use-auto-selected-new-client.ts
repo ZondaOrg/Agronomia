@@ -53,8 +53,8 @@ export const useAutoSelectNewClient = (stepId: string = "1") => {
             );
 
             const newState = { ...location.state };
-            delete (newState as any).newClient;
-            delete (newState as any).returnTo;
+            delete newState.newClient;
+            delete newState.returnTo;
 
             navigate(location.pathname, { replace: true, state: newState });
         }

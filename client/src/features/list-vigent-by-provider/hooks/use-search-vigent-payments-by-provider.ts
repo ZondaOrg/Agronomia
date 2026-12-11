@@ -24,7 +24,7 @@ export const useSearchVigentPaymentsByProvider = (providerId: number) => {
 
     useEffect(() => {
         searchPayments(search);
-    }, [providerId, searchPayments]);
+    }, [providerId, search, searchPayments]);
 
     return { data, error, isLoading, search, onSearch };
 };
