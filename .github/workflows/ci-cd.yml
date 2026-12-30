@@ -76,7 +76,7 @@ jobs:
         steps:
             - name: Ping API
               run: |
-                  STATUS=$(curl -s -o /dev/null -w "%{http_code}" "https://agronomia-i30s.onrender.com/health")
+                  STATUS=$(curl -s -o /dev/null -w "%{http_code}" "https://agronomia-25uy.onrender.com/health")
                   echo "HTTP status: $STATUS"
                   if [ "$STATUS" -lt 200 ] || [ "$STATUS" -ge 400 ]; then
                     echo "Error: API returned $STATUS"
